@@ -23,7 +23,7 @@ This project demonstrates a next-generation RAG pipeline that moves beyond simpl
 -   **📶 Re-Ranking**: Utilizing a cross-encoder to refine and prioritize the top results for maximum relevance.
 -   **⏳ Timeline Analysis**: extracting and structuring temporal information to understand the sequence of events.
 
-The core logic and implementation are encapsulated within the `DosOs_Final_Code.ipynb` notebook.
+The core logic and implementation are encapsulated within the `semantic_rag_pipeline.ipynb` notebook.
 
 ---
 
@@ -50,7 +50,7 @@ The core logic and implementation are encapsulated within the `DosOs_Final_Code.
     ```
 
 2.  **Open & Run:**
-    Open `DosOs_Final_Code.ipynb` and execute the cells to observe the pipeline in action.
+    Open `semantic_rag_pipeline.ipynb` and execute the cells to observe the pipeline in action.
 
 ---
 
