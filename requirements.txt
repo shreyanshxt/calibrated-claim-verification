@@ -1,8 +1,7 @@
-faiss-cpu
 numpy
-pandas
+rank-bm25
+# for --rerank and --verify
 sentence-transformers
 torch
-transformers
-ipykernel
-jupyter
+# tests
+pytest
