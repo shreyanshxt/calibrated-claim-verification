@@ -2,6 +2,7 @@
 
     python -m scifact_verify.run --data data                       # BM25 retrieval only
     python -m scifact_verify.run --data data --rerank --verify     # full pipeline (needs Hugging Face models)
+    python -m scifact_verify.run --data data --rerank --verify --limit 50   # quick check on 50 claims
 """
 import argparse
 import json
@@ -38,14 +39,15 @@ def main(argv=None):
     ap.add_argument("--k-final", type=int, default=3)
     ap.add_argument("--rerank", action="store_true")
     ap.add_argument("--verify", action="store_true")
+    ap.add_argument("--limit", type=int, default=None, help="use only the first N claims of each split (quick runs)")
     ap.add_argument("--name", default=None)
     a = ap.parse_args(argv)
 
     corpus = load_corpus(a.data)
     bm25 = BM25Retriever(corpus)
     reranker = CrossEncoderReranker(corpus) if a.rerank else None
-    ev = load_claims(a.data, a.eval_split)
-    res = {"eval_split": a.eval_split, "n_claims": len(ev), "rerank": a.rerank}
+    ev = load_claims(a.data, a.eval_split)[:a.limit]
+    res = {"eval_split": a.eval_split, "n_claims": len(ev), "limit": a.limit, "rerank": a.rerank}
 
     first = retrieve(ev, corpus, bm25, None, a.k_first, a.k_first)
     gold = [gold_docs(c) for c in ev]
@@ -55,7 +57,7 @@ def main(argv=None):
 
     if a.verify:
         verifier = NLIVerifier()
-        cal = load_claims(a.data, a.calib_split)
+        cal = load_claims(a.data, a.calib_split)[:a.limit]
         cal_docs = retrieve(cal, corpus, bm25, reranker, a.k_first, a.k_final)
         t = metrics.fit_temperature(claim_logits(cal, cal_docs, corpus, verifier),
                                     [LABELS.index(gold_label(c)) for c in cal])
@@ -76,7 +78,8 @@ def main(argv=None):
                 "risk_at_50pct_coverage": float(metrics.risk_coverage(conf, correct)[1][n // 2 - 1]),
             }
 
-    out = Path("results") / f"{a.name or ('full' if a.verify else 'bm25')}_{a.eval_split}.json"
+    stem = a.name or ('full' if a.verify else 'bm25')
+    out = Path("results") / f"{stem}_{a.eval_split}{f'_n{a.limit}' if a.limit else ''}.json"
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(res, indent=2))
     print(json.dumps(res, indent=2))

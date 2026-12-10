@@ -52,6 +52,7 @@ pip install -r requirements.txt
 ./scripts/download_data.sh                                 # SciFact release into ./data
 python -m scifact_verify.run --data data                   # BM25 retrieval only (CPU, ~10 s)
 python -m scifact_verify.run --data data --rerank --verify # full pipeline (GPU recommended)
+python -m scifact_verify.run --data data --rerank --verify --limit 50  # quick run on 50 claims per split
 python -m pytest -q                                        # unit tests, no downloads needed
 ```
 
